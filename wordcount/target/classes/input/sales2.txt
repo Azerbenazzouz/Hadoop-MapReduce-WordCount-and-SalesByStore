@@ -1,0 +1,51 @@
+
+2012-01-01	09:03	San Jose	Women's Clothing	25.00	Visa
+2012-01-01	09:05	New York	Electronics	150.00	Mastercard
+2012-01-01	09:07	Tunisia	Cameras	89.50	Cash
+2012-01-01	09:10	Los Angeles	Shoes	65.00	Visa
+2012-01-01	09:12	Chicago	Men's Clothing	45.00	Amex
+2012-01-01	09:15	Paris	Accessories	19.99	Cash
+2012-01-01	09:18	San Jose	Cameras	120.00	Mastercard
+2012-01-01	09:20	New York	Women's Clothing	35.50	Visa
+2012-01-01	09:23	Tunisia	Electronics	199.00	Amex
+2012-01-01	09:25	Los Angeles	Men's Clothing	55.00	Cash
+2012-01-01	09:28	Chicago	Shoes	79.99	Mastercard
+2012-01-01	09:30	Paris	Cameras	210.00	Visa
+2012-01-01	09:33	San Jose	Accessories	15.00	Cash
+2012-01-01	09:35	New York	Men's Clothing	89.00	Amex
+2012-01-01	09:38	Tunisia	Women's Clothing	42.50	Visa
+2012-01-01	09:40	Los Angeles	Electronics	299.99	Mastercard
+2012-01-01	09:43	Chicago	Cameras	175.00	Cash
+2012-01-01	09:45	Paris	Shoes	95.00	Amex
+2012-01-01	09:48	San Jose	Men's Clothing	65.50	Visa
+2012-01-01	09:50	New York	Accessories	22.00	Cash
+2012-01-02	10:00	Tunisia	Men's Clothing	39.99	Mastercard
+2012-01-02	10:03	Los Angeles	Cameras	250.00	Amex
+2012-01-02	10:06	Chicago	Women's Clothing	59.00	Visa
+2012-01-02	10:09	Paris	Electronics	399.00	Cash
+2012-01-02	10:12	San Jose	Shoes	85.00	Mastercard
+2012-01-02	10:15	New York	Cameras	145.50	Visa
+2012-01-02	10:18	Tunisia	Accessories	12.99	Cash
+2012-01-02	10:21	Los Angeles	Women's Clothing	75.00	Amex
+2012-01-02	10:24	Chicago	Electronics	189.99	Mastercard
+2012-01-02	10:27	Paris	Men's Clothing	110.00	Visa
+2012-01-02	10:30	San Jose	Cameras	320.00	Amex
+2012-01-02	10:33	New York	Shoes	49.99	Cash
+2012-01-02	10:36	Tunisia	Women's Clothing	65.00	Visa
+2012-01-02	10:39	Los Angeles	Accessories	29.50	Mastercard
+2012-01-02	10:42	Chicago	Men's Clothing	95.00	Amex
+2012-01-02	10:45	Paris	Cameras	180.00	Cash
+2012-01-03	11:00	San Jose	Electronics	499.00	Visa
+2012-01-03	11:03	New York	Women's Clothing	89.99	Mastercard
+2012-01-03	11:06	Tunisia	Shoes	55.00	Amex
+2012-01-03	11:09	Los Angeles	Men's Clothing	120.00	Cash
+2012-01-03	11:12	Chicago	Accessories	18.50	Visa
+2012-01-03	11:15	Paris	Women's Clothing	105.00	Mastercard
+2012-01-03	11:18	San Jose	Cameras	275.00	Cash
+2012-01-03	11:21	New York	Electronics	350.00	Amex
+2012-01-03	11:24	Tunisia	Men's Clothing	75.00	Visa
+2012-01-03	11:27	Los Angeles	Shoes	110.00	Mastercard
+2012-01-03	11:30	Chicago	Cameras	199.99	Amex
+2012-01-03	11:33	Paris	Accessories	35.00	Cash
+2012-01-03	11:36	San Jose	Women's Clothing	49.50	Visa
+2012-01-03	11:39	New York	Men's Clothing	135.00	Mastercard
