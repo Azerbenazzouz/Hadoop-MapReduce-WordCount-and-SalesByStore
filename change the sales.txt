@@ -1,0 +1,30 @@
+Copied your edited file into the container:
+
+docker cp "D:\hadoop project\wordcount\src\main\resources\input\sales.txt" hadoop-master:/root/local-input/sales.txt
+docker cp "D:\hadoop project\wordcount\src\main\resources\input\sales.txt" hadoop-master:/root/sales-new.txt
+docker cp "D:\hadoop project\wordcount\src\main\resources\input\sales.txt" hadoop-master:/root/wordcount/src/main/resources/input/sales.txt
+Local run:
+
+docker cp "D:\hadoop project\wordcount\local-sales-only.sh" hadoop-master:/root/local-sales-only.sh
+docker exec hadoop-master bash /root/local-sales-only.sh
+Cluster run with separate HDFS paths:
+
+docker exec hadoop-master hdfs dfs -mkdir -p sales_input
+docker exec hadoop-master hdfs dfs -put -f /root/sales-new.txt sales_input
+docker exec hadoop-master hdfs dfs -rm -r -f sales_output
+docker exec hadoop-master hadoop jar /root/wordcount.jar hadoop.mapreduce.tp1.SalesByStore sales_input sales_output
+docker exec hadoop-master hdfs dfs -cat sales_output/part-r-00000
+Export:
+
+docker exec hadoop-master hdfs dfs -get -f sales_output/part-r-00000 /root/sales-from-new-file.txt
+docker cp hadoop-master:/root/sales-from-new-file.txt "D:\hadoop project\sales-from-new-file.txt"
+New output
+Chicago	862.47
+Los Angeles	1004.49
+New York	1066.98
+Paris	1153.99
+San Jose	1454.00
+Tunisia	578.98
+Grand total:
+
+6120.91

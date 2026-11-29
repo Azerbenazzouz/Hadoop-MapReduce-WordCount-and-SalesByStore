@@ -1,0 +1,5 @@
+2012-01-01	09:00	San Jose	Men's Clothing	10.50	Cash
+2012-01-01	09:01	San Jose	Men's Clothing	4.50	Visa
+2012-01-01	09:02	New York	Cameras	7.00	Amex
+2012-01-01	09:02	Tunisia	    Cameras	5.00	Amex
+2012-01-01	09:00	Tunisia 	Men's Clothing	10.50	Cash

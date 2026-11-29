@@ -1,0 +1,6 @@
+Chicago	862.47
+Los Angeles	1004.49
+New York	1066.98
+Paris	1153.99
+San Jose	1454.00
+Tunisia	578.98

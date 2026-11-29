@@ -1,0 +1,335 @@
+Done. The Hadoop cluster is running, both MapReduce jobs completed successfully, and the results are exported.
+
+## Final state
+
+```text
+hadoop-master    Up    9870, 8088, 7077, 16010
+hadoop-worker1   Up    8040->8042
+hadoop-worker2   Up    8041->8042
+```
+
+Web UIs:
+
+```text
+http://localhost:9870    HDFS NameNode
+http://localhost:8088    YARN ResourceManageCr
+http://localhost:8040    worker1
+http://localhost:8041    worker2
+```
+
+Result files on Windows:
+
+```text
+D:\hadoop project\wordcount-result.txt    499,048 bytes
+D:\hadoop project\sales-by-store.txt        2,204 bytes
+```
+
+---
+
+# Commands I ran
+
+## 1. Start the existing containers
+
+```powershell
+docker ps -a --filter name=hadoop --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+docker start hadoop-worker2 hadoop-worker1 hadoop-master
+docker ps --filter name=hadoop --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+```
+
+All three changed from `Exited (137)` to `Up`.
+
+## 2. Start HDFS and YARN
+
+```powershell
+docker exec hadoop-master bash -lc './start-hadoop.sh'
+docker exec hadoop-master jps
+docker exec hadoop-worker1 jps
+docker exec hadoop-worker2 jps
+```
+
+Master showed:
+
+```text
+NameNode
+SecondaryNameNode
+ResourceManager
+Jps
+```
+
+Each worker showed:
+
+```text
+DataNode
+NodeManager
+Jps
+```
+
+## 3. Prepare HDFS input
+
+```powershell
+docker exec hadoop-master bash -lc 'ls -lh /root/purchases.txt; hdfs dfs -mkdir -p input; hdfs dfs -put -f /root/purchases.txt input; hdfs dfs -ls input; hdfs dfs -tail input/purchases.txt'
+docker exec hadoop-master bash -lc "ls -lh /root/purchases.txt; hdfs dfs -mkdir -p input; hdfs dfs -put -f /root/purchases.txt input; hdfs dfs -ls input; hdfs dfs -tail input/purchases.txt"
+```
+
+The first upload hit:
+
+```text
+put: ... Name node is in safe mode.
+```
+
+I fixed it with:
+
+```powershell
+docker exec hadoop-master bash -lc 'hdfs dfsadmin -safemode get; hdfs dfsadmin -safemode leave; hdfs dfsadmin -safemode get; hdfs dfs -put -f /root/purchases.txt input; hdfs dfs -ls input'
+```
+
+Final HDFS listing:
+
+```text
+-rw-r--r--   2 root supergroup  211312924  2026-11-28 19:31  input/purchases.txt
+```
+
+Explanation: the file is 211,312,924 bytes ≈ 202 MB, owned by `root`, group `supergroup`, with replication `2`.
+
+## 4. Create and compile the project
+
+I created these files in `D:\hadoop project\wordcount`:
+
+```text
+pom.xml
+src/main/java/hadoop/mapreduce/tp1/TokenizerMapper.java
+src/main/java/hadoop/mapreduce/tp1/IntSumReducer.java
+src/main/java/hadoop/mapreduce/tp1/WordCount.java
+src/main/java/hadoop/mapreduce/tp1/SalesByStore.java
+src/main/resources/input/file.txt
+src/main/resources/input/sales.txt
+compile.sh
+local-test.sh
+cluster-wordcount.sh
+cluster-sales.sh
+```
+
+Because your host has Java 11 and no Maven, I compiled inside the container using its Java 8 and Hadoop classpath:
+
+```powershell
+docker cp "D:\hadoop project\wordcount" hadoop-master:/root/wordcount
+docker cp "D:\hadoop project\wordcount\compile.sh" hadoop-master:/root/compile.sh
+docker exec hadoop-master bash /root/compile.sh
+```
+
+Core compile commands inside `compile.sh`:
+
+```bash
+CP="$(hadoop classpath --glob)"
+javac -cp "$CP" -d /root/wordcount-classes $(find src/main/java -name "*.java")
+jar -cvf /root/wordcount.jar -C /root/wordcount-classes .
+```
+
+## 5. Local tests
+
+```powershell
+docker cp "D:\hadoop project\wordcount\local-test.sh" hadoop-master:/root/local-test.sh
+docker exec hadoop-master bash /root/local-test.sh
+```
+
+Local WordCount result:
+
+```text
+Hadoop!	1
+Hello	2
+Wordcount!	1
+```
+
+Explanation:
+
+- `StringTokenizer` splits on whitespace.
+- Punctuation stays attached: `Wordcount!` is different from `Wordcount`.
+- `Hello` appears twice → count `2`.
+- Keys are sorted alphabetically.
+
+Local sales result:
+
+```text
+New York	7.00
+San Jose	15.00
+```
+
+Explanation:
+
+- Input was tab-separated, with city names containing spaces.
+- `San Jose` = `10.50 + 4.50 = 15.00`.
+- `New York` = `7.00`.
+
+## 6. Cluster WordCount
+
+```powershell
+docker cp "D:\hadoop project\wordcount\cluster-wordcount.sh" hadoop-master:/root/cluster-wordcount.sh
+docker exec hadoop-master bash /root/cluster-wordcount.sh
+```
+
+Core commands:
+
+```bash
+hdfs dfs -rm -r -f output
+hadoop jar /root/wordcount.jar hadoop.mapreduce.tp1.WordCount input output
+hdfs dfs -ls output
+hdfs dfs -get -f output/part-r-00000 /root/wordcount-result.txt
+```
+
+Job completed:
+
+```text
+Job job_1795894257536_0003 completed successfully
+```
+
+Output directory:
+
+```text
+output/_SUCCESS
+output/part-r-00000    499,048 bytes
+```
+
+First lines:
+
+```text
+0	86
+0.01	78
+0.02	83
+0.03	80
+0.04	89
+```
+
+Last lines:
+
+```text
+Winston–Salem	40208
+Women's	230050
+Worth	40336
+York	40364
+and	229667
+```
+
+Explanation:
+
+- `_SUCCESS` is an empty marker file meaning the job finished correctly.
+- `part-r-00000` is the reducer output. One reducer → one part file.
+- Every line is `word<TAB>count`.
+- Output is sorted by key.
+- Numeric strings like `0.01` are real words from the dataset.
+- Multi-word city names are split by WordCount: `Fort Worth` becomes tokens `Fort` and `Worth`.
+
+## 7. Cluster sales per store
+
+```powershell
+docker cp "D:\hadoop project\wordcount\cluster-sales.sh" hadoop-master:/root/cluster-sales.sh
+docker exec hadoop-master bash /root/cluster-sales.sh
+```
+
+Core commands:
+
+```bash
+hdfs dfs -rm -r -f output_sales
+hadoop jar /root/wordcount.jar hadoop.mapreduce.tp1.SalesByStore input output_sales
+hdfs dfs -ls output_sales
+hdfs dfs -get -f output_sales/part-r-00000 /root/sales-by-store.txt
+```
+
+Job completed:
+
+```text
+Job job_1795894257536_0005 completed successfully
+```
+
+Output directory:
+
+```text
+output_sales/_SUCCESS
+output_sales/part-r-00000    2,204 bytes
+```
+
+Number of stores:
+
+```text
+103
+```
+
+First 5 lines, alphabetical:
+
+```text
+Albuquerque	10052311.42
+Anaheim	10076416.36
+Anchorage	9933500.40
+Arlington	10072207.97
+Atlanta	9997146.70
+```
+
+Top 5 stores by total sales:
+
+```text
+Philadelphia	10190080.26
+Durham	10153890.21
+Laredo	10144604.98
+Newark	10144052.80
+Cincinnati	10139505.74
+```
+
+Sum of all store totals:
+
+```text
+TOTAL_SALES=773766977.96
+```
+
+Explanation:
+
+- Mapper emits `(store, cost)`.
+- Combiner pre-sums costs per store on each mapper node.
+- Reducer sums all partial totals and writes a fixed 2-decimal value.
+- Tab parsing preserves names with spaces such as `Baton Rouge`, `Chula Vista`, `Los Angeles`.
+- No custom `BadAmount` counter appeared, so all 4,138,476 cost fields parsed correctly.
+
+## 8. Export results to Windows
+
+```powershell
+docker cp hadoop-master:/root/wordcount-result.txt "D:\hadoop project\wordcount-result.txt"
+docker cp hadoop-master:/root/sales-by-store.txt "D:\hadoop project\sales-by-store.txt"
+```
+
+---
+
+# Explanation of important counters
+
+## WordCount
+
+| Counter | Value | Meaning |
+|---|---:|---|
+| `HDFS: Number of bytes read` | 211,317,260 | Whole purchases file was read from HDFS. |
+| Map input records | 4,138,476 | Number of lines in the file. |
+| Map output records | 27,982,895 | Number of word tokens emitted. |
+| Combine input records | 28,488,079 | Word/count pairs processed by combiners. |
+| Combine output records | 606,926 | Pairs after local aggregation. |
+| Reduce input groups | 51,053 | Distinct words. |
+| Reduce output records | 51,053 | One output line per distinct word. |
+| HDFS bytes written | 499,048 | Size of `part-r-00000`. |
+
+## SalesByStore
+
+| Counter | Value | Meaning |
+|---|---:|---|
+| Map input records | 4,138,476 | Same input lines. |
+| Map output records | 4,138,476 | One `(store, cost)` per line. |
+| Combine input records | 4,138,476 | All records passed through combiner. |
+| Combine output records | 309 | Partial per-store sums before shuffle. |
+| Reduce input groups | 103 | Distinct store names. |
+| Reduce output records | 103 | Final lines in output. |
+| HDFS bytes written | 2,204 | Size of formatted result. |
+
+`Killed map tasks=1` with `Launched map tasks=3` is normal here: Hadoop launched a speculative duplicate map task and killed the slower copy after the needed maps finished. It is not a job failure.
+
+---
+
+# Fixes applied during execution
+
+1. **NameNode safe mode** — the first `hdfs dfs -put` was rejected; fixed with `hdfs dfsadmin -safemode leave`.
+2. **PowerShell quoting** — inline `$()` bash expressions were mangled; I used copied `.sh` scripts instead.
+3. **Local mode** — `hadoop -D ... jar` is unsupported in this image and `java -D...` was ignored; I forced local mode by putting a custom config directory first on the classpath.
+4. **Scientific notation** — original `DoubleWritable` output produced values like `1.005E7`; I changed the reducer to emit `Text` formatted with `%.2f`, which also made numeric sorting correct.
